@@ -1,0 +1,61 @@
+@page "/"
+
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<PageTitle>Real Estate App</PageTitle>
+
+<h1>Apartments for Rent and Sale</h1>
+
+@if (apartments == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Address</th>
+                <th>Price</th>
+                <th>For Sale</th>
+                <th>For Rent</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var apt in apartments)
+            {
+                <tr>
+                    <td>@apt.Title</td>
+                    <td>@apt.Description</td>
+                    <td>@apt.Address</td>
+                    <td>@apt.Price</td>
+                    <td>@apt.IsForSale</td>
+                    <td>@apt.IsForRent</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private ApartmentDto[]? apartments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        apartments = await Http.GetFromJsonAsync<ApartmentDto[]>("api/apartments");
+    }
+
+    public class ApartmentDto
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public bool IsForSale { get; set; }
+        public bool IsForRent { get; set; }
+    }
+}
